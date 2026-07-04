@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FF6F59">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>BookFinder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF8F0;
+    --cream-deep:#FBF1E4;
+    --coral:#FF6F59;
+    --coral-dark:#E4543F;
+    --coral-10:#FFE6E1;
+    --gold:#FFC857;
+    --gold-10:#FFF3D9;
+    --plum:#241F33;
+    --plum-soft:#4A4460;
+    --muted:#948FA3;
+    --card:#FFFFFF;
+    --line:#F0E4D3;
+    --success:#4CAF87;
+    --shadow-sm:0 2px 8px rgba(36,31,51,0.06);
+    --shadow-md:0 10px 30px rgba(36,31,51,0.10);
+    --radius-lg:28px;
+    --radius-md:18px;
+    --radius-sm:12px;
+    --font-serif:'Fraunces', Georgia, serif;
+    --font-sans:'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:var(--font-sans);
+    background:
+      radial-gradient(circle at 20% 10%, #3a3350 0%, transparent 45%),
+      radial-gradient(circle at 80% 90%, #201a30 0%, transparent 45%),
+      linear-gradient(160deg,#151022,#0d0a16);
+    min-height:100vh;
+    color:var(--plum);
+    -webkit-font-smoothing:antialiased;
+  }
+  .page{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px;
+  }
+  .device{
+    padding:14px;
+    border-radius:56px;
+    background:linear-gradient(160deg,#2b2b2e,#050505);
+    box-shadow:0 50px 90px -25px rgba(0,0,0,.6), inset 0 0 0 2px rgba(255,255,255,.06);
+  }
+  .screen{
+    position:relative;
+    width:390px;
+    height:844px;
+    max-height:calc(100vh - 56px);
+    background:var(--cream);
+    border-radius:42px;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+  }
+  @media (max-width:430px){
+    .page{padding:0;}
+    .device{padding:0;border-radius:0;box-shadow:none;background:none;}
+    .screen{width:100vw;height:100vh;max-height:100vh;border-radius:0;}
+  }
+
+  /* fake iOS status bar */
+  .statusbar{
+    flex:0 0 auto;
+    height:44px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 24px;
+    font-size:15px;
+    font-weight:700;
+    color:var(--plum);
+    background:var(--cream);
+  }
+  .statusbar .icons{display:flex;gap:5px;align-items:center;font-size:13px;}
+
+  /* header */
+  .app-header{
+    flex:0 0 auto;
+    padding:2px 20px 14px;
+    background:var(--cream);
+    border-bottom:1px solid var(--line);
+    position:relative;
+    z-index:5;
+  }
+  .title-row{display:flex;align-items:center;gap:8px;}
+  .title-row .logo{font-size:26px;}
+  .title-row h1{
+    font-family:var(--font-serif);
+    font-weight:700;
+    font-size:26px;
+    margin:0;
+    color:var(--plum);
+    letter-spacing:-0.02em;
+  }
+  .tagline{
+    margin:2px 0 14px 0;
+    font-size:13.5px;
+    color:var(--muted);
+    font-style:italic;
+    font-family:var(--font-serif);
+    font-weight:500;
+  }
+  .search-bar{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:11px 14px;
+    box-shadow:var(--shadow-sm);
+  }
+  .search-icon{font-size:15px;opacity:.6;}
+  .search-bar input{
+    flex:1;
+    border:none;
+    outline:none;
+    background:transparent;
+    font-family:var(--font-sans);
+    font-size:15px;
+    color:var(--plum);
+  }
+  .search-bar input::placeholder{color:var(--muted);}
+  .search-bar input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;}
+  .clear-btn{
+    border:none;
+    background:var(--line);
+    color:var(--plum-soft);
+    width:20px;height:20px;
+    border-radius:50%;
+    font-size:11px;
+    line-height:1;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    flex:0 0 auto;
+  }
+  .filter-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-top:10px;
+    flex-wrap:wrap;
+  }
+  .filter-chip{
+    display:flex;align-items:center;gap:6px;
+    border:none;
+    background:var(--plum);
+    color:#fff;
+    font-family:var(--font-sans);
+    font-weight:600;
+    font-size:13px;
+    padding:8px 14px;
+    border-radius:100px;
+    cursor:pointer;
+    position:relative;
+    flex:0 0 auto;
+  }
+  .filter-badge{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--gold);
+    display:inline-block;
+  }
+  .filter-badge[hidden]{display:none;}
+  .active-chips{display:flex;gap:6px;flex-wrap:wrap;}
+  .active-chip{
+    display:flex;align-items:center;gap:5px;
+    background:var(--coral-10);
+    color:var(--coral-dark);
+    font-size:12.5px;
+    font-weight:600;
+    padding:6px 8px 6px 12px;
+    border-radius:100px;
+  }
+  .active-chip button{
+    border:none;background:rgba(228,84,63,.15);color:var(--coral-dark);
+    width:16px;height:16px;border-radius:50%;font-size:10px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  /* content */
+  .content{
+    flex:1 1 auto;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding:16px 20px 28px;
+    background:var(--cream-deep);
+  }
+  .results-count{
+    font-size:12.5px;
+    color:var(--muted);
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    margin:0 0 12px 2px;
+  }
+  .results-list{display:flex;flex-direction:column;gap:12px;}
+
+  .book-card{
+    display:flex;
+    gap:12px;
+    text-align:left;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius-md);
+    padding:12px;
+    box-shadow:var(--shadow-sm);
+    cursor:pointer;
+    font-family:var(--font-sans);
+    transition:transform .12s ease;
+  }
+  .book-card:active{transform:scale(.97);}
+  .book-cover{
+    flex:0 0 auto;
+    width:64px;height:96px;
+    border-radius:8px;
+    overflow:hidden;
+    background:var(--line);
+    box-shadow:0 3px 8px rgba(36,31,51,.15);
+  }
+  .book-cover img{width:100%;height:100%;object-fit:cover;display:block;}
+  .cover-placeholder{
+    width:100%;height:100%;
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-family:var(--font-serif);font-weight:700;font-size:26px;
+  }
+  .book-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;}
+  .book-title{
+    margin:0;font-family:var(--font-serif);font-weight:600;font-size:15.5px;color:var(--plum);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25;
+  }
+  .book-author{margin:0;font-size:13px;color:var(--plum-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .book-meta{display:flex;align-items:center;gap:8px;margin-top:2px;flex-wrap:wrap;}
+  .year-pill{
+    background:var(--gold-10);color:#8A6512;font-size:11.5px;font-weight:700;
+    padding:3px 8px;border-radius:100px;
+  }
+  .rating-mini{font-size:11.5px;color:var(--plum-soft);display:flex;align-items:center;gap:3px;font-weight:600;}
+  .stars-filled{color:var(--gold);letter-spacing:1px;font-size:12px;}
+  .stars-empty{color:var(--line);letter-spacing:1px;font-size:12px;}
+
+  /* empty / no results / error */
+  .empty-state{
+    display:flex;flex-direction:column;align-items:center;text-align:center;
+    padding:60px 16px 20px;
+  }
+  .empty-emoji{font-size:44px;margin-bottom:14px;}
+  .empty-state h2{
+    font-family:var(--font-serif);font-size:20px;margin:0 0 6px;color:var(--plum);font-weight:700;
+  }
+  .empty-state p{font-size:13.5px;color:var(--muted);margin:0 0 18px;max-width:260px;}
+  .suggestion-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+  .suggestion-chip{
+    border:1px solid var(--line);background:var(--card);color:var(--plum-soft);
+    font-family:var(--font-sans);font-weight:600;font-size:13px;
+    padding:8px 14px;border-radius:100px;cursor:pointer;
+  }
+  .btn-primary{
+    border:none;background:var(--coral);color:#fff;font-family:var(--font-sans);
+    font-weight:700;font-size:14.5px;padding:13px 20px;border-radius:14px;cursor:pointer;
+    box-shadow:0 8px 18px rgba(255,111,89,.35);
+  }
+  .btn-ghost{
+    border:1px solid var(--line);background:transparent;color:var(--plum-soft);
+    font-family:var(--font-sans);font-weight:700;font-size:14.5px;padding:13px 20px;border-radius:14px;cursor:pointer;
+  }
+
+  /* skeletons */
+  .skeleton-list{display:flex;flex-direction:column;gap:12px;}
+  .skeleton-card{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-md);padding:12px;}
+  .skeleton-cover{width:64px;height:96px;border-radius:8px;flex:0 0 auto;}
+  .skeleton-lines{flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center;}
+  .shimmer{
+    background:linear-gradient(90deg, #EFE6D8 25%, #F8F1E6 37%, #EFE6D8 63%);
+    background-size:400% 100%;
+    animation:shimmer 1.4s ease-in-out infinite;
+    border-radius:6px;
+  }
+  .line{height:11px;}
+  .w70{width:70%;} .w50{width:50%;} .w30{width:30%;}
+  @keyframes shimmer{0%{background-position:100% 0;}100%{background-position:0 0;}}
+
+  /* overlay + sheets */
+  .overlay{
+    position:absolute;inset:0;background:rgba(20,16,30,.45);
+    opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:40;
+  }
+  .overlay.open{opacity:1;pointer-events:auto;}
+
+  .sheet{
+    position:absolute;left:0;right:0;bottom:0;
+    max-height:78%;
+    background:var(--cream);
+    border-radius:26px 26px 0 0;
+    box-shadow:0 -10px 40px rgba(0,0,0,.2);
+    transform:translateY(110%);
+    transition:transform .38s cubic-bezier(.32,.72,0,1);
+    z-index:41;
+    padding:10px 20px 24px;
+    overflow-y:auto;
+  }
+  .sheet.open{transform:translateY(0);}
+  .sheet-handle{width:36px;height:5px;border-radius:4px;background:var(--line);margin:6px auto 14px;}
+  .sheet h3{font-family:var(--font-serif);font-size:19px;margin:0 0 14px;color:var(--plum);}
+  .sheet h4{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 8px;}
+  .sheet section{margin-bottom:18px;}
+  .year-inputs{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+  .year-inputs input{
+    flex:1;min-width:0;border:1px solid var(--line);background:var(--card);
+    border-radius:12px;padding:10px 12px;font-family:var(--font-sans);font-size:14px;color:var(--plum);outline:none;
+  }
+  .year-inputs span{color:var(--muted);}
+  .chip-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .chip-row button{
+    border:1px solid var(--line);background:var(--card);color:var(--plum-soft);
+    font-family:var(--font-sans);font-weight:600;font-size:13px;
+    padding:8px 13px;border-radius:100px;cursor:pointer;
+  }
+  .chip-row button.selected{
+    background:var(--plum);border-color:var(--plum);color:#fff;
+  }
+  .sheet-actions{display:flex;gap:10px;margin-top:6px;}
+  .sheet-actions .btn-ghost,.sheet-actions .btn-primary{flex:1;}
+
+  /* detail sheet (full screen) */
+  .detail-sheet{
+    position:absolute;inset:0;
+    background:var(--cream);
+    transform:translateY(110%);
+    transition:transform .4s cubic-bezier(.32,.72,0,1);
+    z-index:51;
+    display:flex;flex-direction:column;
+  }
+  .detail-sheet.open{transform:translateY(0);}
+  .detail-nav{
+    flex:0 0 auto;padding:16px 16px 10px;
+    display:flex;align-items:center;
+    background:var(--cream);border-bottom:1px solid var(--line);
+  }
+  .detail-nav button{
+    border:none;background:var(--card);color:var(--plum);
+    font-family:var(--font-sans);font-weight:700;font-size:14px;
+    padding:9px 16px 9px 12px;border-radius:100px;cursor:pointer;
+    box-shadow:var(--shadow-sm);
+  }
+  .detail-content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:22px 22px 40px;}
+  .detail-hero{display:flex;justify-content:center;margin-bottom:18px;}
+  .detail-cover{
+    width:150px;height:220px;border-radius:14px;overflow:hidden;
+    box-shadow:0 16px 30px rgba(36,31,51,.25);background:var(--line);
+  }
+  .detail-cover img{width:100%;height:100%;object-fit:cover;display:block;}
+  .detail-cover .cover-placeholder{font-size:56px;}
+  .detail-title{
+    font-family:var(--font-serif);font-weight:700;font-size:23px;text-align:center;
+    margin:0 0 4px;color:var(--plum);line-height:1.25;
+  }
+  .detail-author{text-align:center;font-size:14.5px;color:var(--plum-soft);margin:0 0 14px;}
+  .detail-rating{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    font-size:14px;font-weight:700;color:var(--plum);margin-bottom:16px;
+  }
+  .detail-rating.muted{color:var(--muted);font-weight:600;}
+  .detail-rating .stars-filled{font-size:16px;} .detail-rating .stars-empty{font-size:16px;}
+  .detail-rating .muted-note{color:var(--muted);font-weight:500;}
+  .detail-chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:22px;}
+  .chip{
+    background:var(--card);border:1px solid var(--line);color:var(--plum-soft);
+    font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:100px;
+  }
+  .detail-content h4{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 8px;}
+  .detail-description{font-size:14.5px;line-height:1.6;color:var(--plum-soft);margin:0 0 22px;}
+  .detail-link{display:block;text-align:center;text-decoration:none;box-sizing:border-box;}
+
+  .home-indicator{
+    flex:0 0 auto;
+    display:flex;justify-content:center;padding:8px 0 6px;background:var(--cream-deep);
+  }
+  .home-indicator span{width:120px;height:5px;border-radius:4px;background:var(--plum);opacity:.5;}
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="device">
+      <div class="screen" id="screen">
+
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="icons">📶 🛜 🔋</span>
+        </div>
+
+        <header class="app-header">
+          <div class="title-row"><span class="logo">📚</span><h1>BookFinder</h1></div>
+          <p class="tagline">discover your next favorite story</p>
+          <form class="search-bar" id="searchForm">
+            <span class="search-icon">🔍</span>
+            <input id="searchInput" type="search" placeholder="Search title, author, or keyword" autocomplete="off">
+            <button type="button" class="clear-btn" id="clearBtn" hidden>✕</button>
+          </form>
+          <div class="filter-row">
+            <button class="filter-chip" id="filterBtn">⚙️ Filters<span class="filter-badge" id="filterBadge" hidden></span></button>
+            <div class="active-chips" id="activeChips"></div>
+          </div>
+        </header>
+
+        <main class="content" id="content"></main>
+
+        <div class="home-indicator"><span></span></div>
+
+        <!-- Filter sheet -->
+        <div class="overlay" id="filterOverlay"></div>
+        <div class="sheet" id="filterSheet">
+          <div class="sheet-handle"></div>
+          <h3>Filter Results</h3>
+          <section>
+            <h4>Publication Year</h4>
+            <div class="year-inputs">
+              <input type="number" id="yearFrom" placeholder="From">
+              <span>–</span>
+              <input type="number" id="yearTo" placeholder="To">
+            </div>
+            <div class="chip-row" id="yearPresets">
+              <button data-from="" data-to="">Any</button>
+              <button data-from="2020" data-to="2099">2020s</button>
+              <button data-from="2010" data-to="2019">2010s</button>
+              <button data-from="2000" data-to="2009">2000s</button>
+              <button data-from="1000" data-to="1999">Before 2000</button>
+            </div>
+          </section>
+          <section>
+            <h4>Minimum Rating</h4>
+            <div class="chip-row" id="ratingPresets">
+              <button data-rating="0">Any</button>
+              <button data-rating="3">★ 3+</button>
+              <button data-rating="4">★ 4+</button>
+              <button data-rating="4.5">★ 4.5+</button>
+            </div>
+          </section>
+          <div class="sheet-actions">
+            <button class="btn-ghost" id="resetFilters">Reset</button>
+            <button class="btn-primary" id="applyFilters">Show Results</button>
+          </div>
+        </div>
+
+        <!-- Detail sheet -->
+        <div class="overlay" id="detailOverlay"></div>
+        <div class="detail-sheet" id="detailSheet">
+          <div class="detail-nav"><button id="closeDetailBtn">‹ Back</button></div>
+          <div class="detail-content" id="detailContent"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  const API_SEARCH = "https://www.googleapis.com/books/v1/volumes?q=";
+  const API_VOLUME = "https://www.googleapis.com/books/v1/volumes/";
+
+  const searchForm = document.getElementById('searchForm');
+  const searchInput = document.getElementById('searchInput');
+  const clearBtn = document.getElementById('clearBtn');
+  const content = document.getElementById('content');
+  const filterBtn = document.getElementById('filterBtn');
+  const filterBadge = document.getElementById('filterBadge');
+  const activeChips = document.getElementById('activeChips');
+
+  const filterOverlay = document.getElementById('filterOverlay');
+  const filterSheet = document.getElementById('filterSheet');
+  const yearFromInput = document.getElementById('yearFrom');
+  const yearToInput = document.getElementById('yearTo');
+  const yearPresets = document.getElementById('yearPresets');
+  const ratingPresets = document.getElementById('ratingPresets');
+  const applyFiltersBtn = document.getElementById('applyFilters');
+  const resetFiltersBtn = document.getElementById('resetFilters');
+
+  const detailOverlay = document.getElementById('detailOverlay');
+  const detailSheet = document.getElementById('detailSheet');
+  const detailContent = document.getElementById('detailContent');
+  const closeDetailBtn = document.getElementById('closeDetailBtn');
+
+  let allResults = [];
+  let lastQuery = "";
+  let debounceTimer = null;
+  const filters = { yearFrom: null, yearTo: null, minRating: 0 };
+
+  const SUGGESTIONS = ['Fantasy','Mystery','Self-Help','Science Fiction','Romance','History'];
+  const PALETTES = [
+    ['#FF6F59','#FFC857'],
+    ['#6C5CE7','#A29BFE'],
+    ['#00B894','#55EFC4'],
+    ['#0984E3','#74B9FF'],
+    ['#E84393','#FD79A8'],
+    ['#E17055','#FAB1A0'],
+    ['#00CEC9','#81ECEC']
+  ];
+
+  function esc(str){
+    return String(str == null ? '' : str).replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+  }
+
+  const SAFE_DESCRIPTION_TAGS = ['p','br','b','i','em','strong','ul','ol','li'];
+  function sanitizeDescription(str){
+    let out = esc(str).replace(/\n/g, '<br>');
+    SAFE_DESCRIPTION_TAGS.forEach(tag => {
+      out = out
+        .replace(new RegExp('&lt;'+tag+'&gt;', 'gi'), '<'+tag+'>')
+        .replace(new RegExp('&lt;/'+tag+'&gt;', 'gi'), '</'+tag+'>');
+    });
+    out = out.replace(/&lt;br\s*\/&gt;/gi, '<br>');
+    return out;
+  }
+
+  function hashStr(str){
+    let h = 0;
+    for(let i=0;i<str.length;i++){ h = (h<<5) - h + str.charCodeAt(i); h |= 0; }
+    return h;
+  }
+
+  function placeholderCover(title){
+    const idx = Math.abs(hashStr(title || '?')) % PALETTES.length;
+    const [c1,c2] = PALETTES[idx];
+    const letter = esc((title || '?').trim().charAt(0).toUpperCase() || '?');
+    return `<div class="cover-placeholder" style="background:linear-gradient(135deg, ${c1}, ${c2})">${letter}</div>`;
+  }
+
+  function getCoverUrl(info){
+    const links = info.imageLinks;
+    if(!links) return null;
+    const url = links.thumbnail || links.smallThumbnail;
+    if(!url) return null;
+    return url.replace('http://','https://');
+  }
+
+  function starsHTML(rating){
+    const full = Math.max(0, Math.min(5, Math.round(rating || 0)));
+    return `<span class="stars-filled">${'★'.repeat(full)}</span><span class="stars-empty">${'☆'.repeat(5-full)}</span>`;
+  }
+
+  function bookCardHTML(book){
+    const info = book.volumeInfo || {};
+    const title = info.title || 'Untitled';
+    const authors = (info.authors && info.authors.length) ? info.authors.join(', ') : 'Unknown Author';
+    const year = info.publishedDate ? info.publishedDate.slice(0,4) : '—';
+    const rating = info.averageRating;
+    const cover = getCoverUrl(info);
+    return `
+    <button class="book-card" data-id="${esc(book.id)}">
+      <div class="book-cover">${cover ? `<img src="${esc(cover)}" alt="" loading="lazy">` : placeholderCover(title)}</div>
+      <div class="book-info">
+        <p class="book-title">${esc(title)}</p>
+        <p class="book-author">${esc(authors)}</p>
+        <div class="book-meta">
+          <span class="year-pill">${esc(year)}</span>
+          ${rating ? `<span class="rating-mini">${starsHTML(rating)} ${rating}</span>` : ''}
+        </div>
+      </div>
+    </button>`;
+  }
+
+  function skeletonCardHTML(){
+    return `<div class="skeleton-card">
+      <div class="skeleton-cover shimmer"></div>
+      <div class="skeleton-lines">
+        <div class="shimmer line w70"></div>
+        <div class="shimmer line w50"></div>
+        <div class="shimmer line w30"></div>
+      </div>
+    </div>`;
+  }
+
+  function renderSkeleton(){
+    content.innerHTML = `<div class="skeleton-list">${Array.from({length:6}).map(skeletonCardHTML).join('')}</div>`;
+  }
+
+  function renderEmptyState(){
+    content.innerHTML = `
+    <div class="empty-state">
+      <div class="empty-emoji">📖✨</div>
+      <h2>Find your next great read</h2>
+      <p>Search by title, author, or keyword to get started.</p>
+      <div class="suggestion-chips">
+        ${SUGGESTIONS.map(s => `<button class="suggestion-chip" data-q="${esc(s)}">${esc(s)}</button>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  function renderNoResults(){
+    content.innerHTML = `
+    <div class="empty-state">
+      <div class="empty-emoji">🔍🚫</div>
+      <h2>No books found</h2>
+      <p>Try a different search term or adjust your filters.</p>
+    </div>`;
+  }
+
+  function renderErrorState(){
+    content.innerHTML = `
+    <div class="empty-state">
+      <div class="empty-emoji">⚠️</div>
+      <h2>Something went wrong</h2>
+      <p>Please check your connection and try again.</p>
+      <button class="btn-primary" id="retryBtn">Retry</button>
+    </div>`;
+  }
+
+  function renderResults(list){
+    content.innerHTML = `
+      <p class="results-count">${list.length} result${list.length !== 1 ? 's' : ''} found</p>
+      <div class="results-list">${list.map(bookCardHTML).join('')}</div>`;
+  }
+
+  function passesFilters(book){
+    const info = book.volumeInfo || {};
+    const yr = info.publishedDate ? parseInt(info.publishedDate.slice(0,4), 10) : null;
+    if(filters.yearFrom != null && (!yr || yr < filters.yearFrom)) return false;
+    if(filters.yearTo != null && (!yr || yr > filters.yearTo)) return false;
+    if(filters.minRating > 0 && (!info.averageRating || info.averageRating < filters.minRating)) return false;
+    return true;
+  }
+
+  function applyFiltersAndRender(){
+    const list = allResults.filter(passesFilters);
+    if(allResults.length === 0){
+      renderEmptyState();
+    } else if(list.length === 0){
+      renderNoResults();
+    } else {
+      renderResults(list);
+    }
+  }
+
+  async function fetchAndRender(query){
+    renderSkeleton();
+    try{
+      const resp = await fetch(API_SEARCH + encodeURIComponent(query) + '&maxResults=40');
+      if(!resp.ok) throw new Error('Network response was not ok');
+      const data = await resp.json();
+      allResults = data.items || [];
+      applyFiltersAndRender();
+    }catch(err){
+      renderErrorState();
+    }
+  }
+
+  function handleSearch(query){
+    lastQuery = query;
+    fetchAndRender(query);
+  }
+
+  searchInput.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    const val = searchInput.value.trim();
+    clearBtn.hidden = !val;
+    if(!val){
+      allResults = [];
+      renderEmptyState();
+      return;
+    }
+    debounceTimer = setTimeout(() => handleSearch(val), 350);
+  });
+
+  searchForm.addEventListener('submit', e => {
+    e.preventDefault();
+    clearTimeout(debounceTimer);
+    const val = searchInput.value.trim();
+    if(val) handleSearch(val);
+  });
+
+  clearBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    clearBtn.hidden = true;
+    allResults = [];
+    renderEmptyState();
+    searchInput.focus();
+  });
+
+  content.addEventListener('click', e => {
+    const card = e.target.closest('.book-card');
+    if(card){ openDetail(card.dataset.id); return; }
+    const chip = e.target.closest('.suggestion-chip');
+    if(chip){ searchInput.value = chip.dataset.q; clearBtn.hidden = false; handleSearch(chip.dataset.q); return; }
+    const retry = e.target.closest('#retryBtn');
+    if(retry && lastQuery){ fetchAndRender(lastQuery); }
+  });
+
+  /* ---------- sheet open/close helpers ---------- */
+  function openSheetEl(sheet, overlay){
+    overlay.classList.add('open');
+    sheet.classList.add('open');
+  }
+  function closeSheetEl(sheet, overlay){
+    overlay.classList.remove('open');
+    sheet.classList.remove('open');
+  }
+
+  /* ---------- filters ---------- */
+  function syncPresetSelection(){
+    yearPresets.querySelectorAll('button').forEach(btn => {
+      const f = btn.dataset.from ? parseInt(btn.dataset.from,10) : null;
+      const t = btn.dataset.to ? parseInt(btn.dataset.to,10) : null;
+      const isAny = btn.dataset.from === '' && btn.dataset.to === '';
+      const matches = isAny ? (filters.yearFrom == null && filters.yearTo == null) : (f === filters.yearFrom && t === filters.yearTo);
+      btn.classList.toggle('selected', matches);
+    });
+    ratingPresets.querySelectorAll('button').forEach(btn => {
+      btn.classList.toggle('selected', parseFloat(btn.dataset.rating) === filters.minRating);
+    });
+  }
+
+  function syncFilterSheetUI(){
+    yearFromInput.value = filters.yearFrom != null ? filters.yearFrom : '';
+    yearToInput.value = filters.yearTo != null ? filters.yearTo : '';
+    syncPresetSelection();
+  }
+
+  function updateFilterBadge(){
+    const active = filters.yearFrom != null || filters.yearTo != null || filters.minRating > 0;
+    filterBadge.hidden = !active;
+  }
+
+  function updateActiveChipsRow(){
+    const chips = [];
+    if(filters.yearFrom != null || filters.yearTo != null){
+      const label = `${filters.yearFrom ?? '…'}–${filters.yearTo ?? '…'}`;
+      chips.push({ key:'year', label });
+    }
+    if(filters.minRating > 0){
+      chips.push({ key:'rating', label:`★ ${filters.minRating}+` });
+    }
+    activeChips.innerHTML = chips.map(c =>
+      `<span class="active-chip">${esc(c.label)}<button data-clear="${c.key}">✕</button></span>`
+    ).join('');
+  }
+
+  activeChips.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-clear]');
+    if(!btn) return;
+    if(btn.dataset.clear === 'year'){ filters.yearFrom = null; filters.yearTo = null; }
+    if(btn.dataset.clear === 'rating'){ filters.minRating = 0; }
+    updateFilterBadge();
+    updateActiveChipsRow();
+    applyFiltersAndRender();
+  });
+
+  filterBtn.addEventListener('click', () => {
+    syncFilterSheetUI();
+    openSheetEl(filterSheet, filterOverlay);
+  });
+  filterOverlay.addEventListener('click', () => closeSheetEl(filterSheet, filterOverlay));
+
+  yearPresets.addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if(!btn) return;
+    filters.yearFrom = btn.dataset.from ? parseInt(btn.dataset.from,10) : null;
+    filters.yearTo = btn.dataset.to ? parseInt(btn.dataset.to,10) : null;
+    yearFromInput.value = filters.yearFrom ?? '';
+    yearToInput.value = filters.yearTo ?? '';
+    syncPresetSelection();
+  });
+
+  ratingPresets.addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if(!btn) return;
+    filters.minRating = parseFloat(btn.dataset.rating);
+    syncPresetSelection();
+  });
+
+  yearFromInput.addEventListener('input', () => {
+    filters.yearFrom = yearFromInput.value ? parseInt(yearFromInput.value,10) : null;
+    syncPresetSelection();
+  });
+  yearToInput.addEventListener('input', () => {
+    filters.yearTo = yearToInput.value ? parseInt(yearToInput.value,10) : null;
+    syncPresetSelection();
+  });
+
+  applyFiltersBtn.addEventListener('click', () => {
+    closeSheetEl(filterSheet, filterOverlay);
+    updateFilterBadge();
+    updateActiveChipsRow();
+    applyFiltersAndRender();
+  });
+
+  resetFiltersBtn.addEventListener('click', () => {
+    filters.yearFrom = null; filters.yearTo = null; filters.minRating = 0;
+    syncFilterSheetUI();
+    updateFilterBadge();
+    updateActiveChipsRow();
+    applyFiltersAndRender();
+  });
+
+  /* ---------- detail sheet ---------- */
+  function detailSkeletonHTML(){
+    return `
+    <div class="detail-hero"><div class="detail-cover shimmer"></div></div>
+    <div class="shimmer line w70" style="margin:0 auto 8px;height:16px;width:60%;"></div>
+    <div class="shimmer line w50" style="margin:0 auto 20px;width:40%;"></div>
+    <div class="shimmer line w70" style="margin-bottom:8px;"></div>
+    <div class="shimmer line w70" style="margin-bottom:8px;"></div>
+    <div class="shimmer line w50"></div>`;
+  }
+
+  function buildDetailHTML(info, fallbackId){
+    const title = info.title || 'Untitled';
+    const authors = (info.authors && info.authors.length) ? info.authors.join(', ') : 'Unknown Author';
+    const year = info.publishedDate ? info.publishedDate.slice(0,4) : '—';
+    const rating = info.averageRating;
+    const ratingsCount = info.ratingsCount;
+    const pageCount = info.pageCount;
+    const publisher = info.publisher;
+    const description = info.description;
+    const cover = getCoverUrl(info);
+    const link = info.previewLink || info.infoLink;
+
+    return `
+    <div class="detail-hero">
+      <div class="detail-cover">${cover ? `<img src="${esc(cover)}" alt="">` : placeholderCover(title)}</div>
+    </div>
+    <h2 class="detail-title">${esc(title)}</h2>
+    <p class="detail-author">${esc(authors)}</p>
+    ${rating
+      ? `<div class="detail-rating">${starsHTML(rating)}<span>${rating.toFixed ? rating.toFixed(1) : rating}</span>${ratingsCount ? `<span class="muted-note">(${ratingsCount} ratings)</span>` : ''}</div>`
+      : `<div class="detail-rating muted">No ratings yet</div>`
+    }
+    <div class="detail-chips">
+      <span class="chip">📅 ${esc(year)}</span>
+      ${pageCount ? `<span class="chip">📄 ${esc(pageCount)} pages</span>` : ''}
+      ${publisher ? `<span class="chip">🏢 ${esc(publisher)}</span>` : ''}
+    </div>
+    <h4>Description</h4>
+    <p class="detail-description">${description ? sanitizeDescription(description) : 'No description available for this title.'}</p>
+    ${link ? `<a class="btn-primary detail-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer">View on Google Books ↗</a>` : ''}
+    `;
+  }
+
+  async function openDetail(id){
+    const cached = allResults.find(b => b.id === id);
+    detailContent.innerHTML = cached ? buildDetailHTML(cached.volumeInfo || {}) : detailSkeletonHTML();
+    openSheetEl(detailSheet, detailOverlay);
+    try{
+      const resp = await fetch(API_VOLUME + encodeURIComponent(id));
+      if(!resp.ok) throw new Error('bad response');
+      const data = await resp.json();
+      detailContent.innerHTML = buildDetailHTML(data.volumeInfo || {}, id);
+    }catch(err){
+      if(cached){
+        detailContent.innerHTML = buildDetailHTML(cached.volumeInfo || {}, id);
+      }else{
+        detailContent.innerHTML = `<div class="empty-state"><div class="empty-emoji">⚠️</div><h2>Couldn't load details</h2><p>Please try again.</p></div>`;
+      }
+    }
+  }
+
+  closeDetailBtn.addEventListener('click', () => closeSheetEl(detailSheet, detailOverlay));
+  detailOverlay.addEventListener('click', () => closeSheetEl(detailSheet, detailOverlay));
+
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape'){
+      closeSheetEl(detailSheet, detailOverlay);
+      closeSheetEl(filterSheet, filterOverlay);
+    }
+  });
+
+  /* ---------- init ---------- */
+  renderEmptyState();
+})();
+</script>
+</body>
+</html>
